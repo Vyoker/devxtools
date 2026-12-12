@@ -1,39 +1,140 @@
-# Devxtools
+<div align="center">
 
-Meja kerja dev VyokerDEV dalam satu aplikasi Android: Muse, Termux, dan GitHub.
+<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" width="220" alt="Logo Devxtools" />
 
-## Isi v0.1.1
+# DEVXTOOLS
 
-- **Tab Muse** — WebView ke muse.ai, sesi login tersimpan, upload/download, anti-redirect ke aplikasi resmi.
-- **Tab Termux** — panel kendali native: daftar proyek, tombol git Status/Pull/Push (push dua langkah dengan daftar file dan pesan commit), perintah bebas fish dengan riwayat, output bisa disalin. Perintah dijalankan ke aplikasi Termux asli lewat intent `RUN_COMMAND` resmi.
-- **Tab GitHub** — WebView ke github.com/Vyoker, download artefak langsung ke folder Downloads.
+### Muse · Termux · GitHub — satu meja kerja, satu aplikasi.
 
-## Setup Termux (sekali saja)
+Meja kerja dev pribadi VyokerDEV untuk Android. Chat dengan Muse, kendalikan
+proyek di Termux, dan pantau GitHub tanpa pindah-pindah aplikasi lagi.
 
-1. Di Termux (fish) jalankan:
+![Kotlin](https://img.shields.io/badge/Kotlin-native-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
+![Android](https://img.shields.io/badge/Android-minSdk%2024-3FB950?style=for-the-badge&logo=android&logoColor=white)
+![Versi](https://img.shields.io/badge/versi-0.1.1-22D3EE?style=for-the-badge)
+![Sifat](https://img.shields.io/badge/sifat-pribadi-D4A94E?style=for-the-badge)
+
+</div>
+
+---
+
+## Kenapa Devxtools?
+
+Alur kerja dev dari HP biasanya berarti lompat-lompat: tanya Muse, pindah ke
+Termux untuk push, pindah ke browser untuk cek GitHub Actions, balik lagi.
+Devxtools menggabungkan ketiganya dalam satu aplikasi Kotlin native yang
+ringan, dengan tiga tab yang selalu hidup dan sesi login yang tersimpan.
+
+## Fitur
+
+| Tab | Isi |
+| :--- | :--- |
+| **Muse** | WebView ke [muse.ai](https://muse.ai), sesi tersimpan, upload file/gambar, download ke folder Downloads, anti-redirect ke aplikasi resmi, menu Diagnosa |
+| **Termux** | Panel kendali native: daftar proyek, tombol git **Status / Pull / Push**, perintah bebas fish dengan riwayat, output bersih bisa disalin, panduan setup di dalam aplikasi |
+| **GitHub** | WebView ke profil GitHub, download artefak APK langsung ke Downloads, anti-redirect ke Chrome/aplikasi GitHub |
+
+### Panel Termux
+
+Tab Termux bukan terminal kosong. Ia menjalankan perintah ke aplikasi Termux
+asli lewat intent `RUN_COMMAND` resmi dan menampilkan hasilnya di Devxtools:
+
+- **Status / Pull** satu ketuk untuk proyek terpilih
+- **Push dua langkah yang aman** — daftar file yang berubah ditampilkan dulu,
+  kamu isi pesan commit dan konfirmasi, baru `add + commit + push` berjalan.
+  Tidak ada file nyasar ikut ter-commit tanpa terlihat
+- **Perintah bebas fish** dengan riwayat 20 perintah terakhir
+- **Output bersih** — dijalankan dengan `fish --no-config` agar banner shell
+  tidak ikut tercetak, kode ANSI disaring, git dipaksa tanpa warna
+- **Daftar proyek** bisa ditambah/dihapus, tersimpan di aplikasi
+
+## Cara Kerja
+
+```mermaid
+flowchart LR
+    subgraph Devxtools["DEVXTOOLS"]
+        A["Tab Muse<br/>WebView"]
+        B["Tab Termux<br/>Panel Kendali"]
+        C["Tab GitHub<br/>WebView"]
+    end
+    A --> D["muse.ai"]
+    B -- "intent RUN_COMMAND<br/>+ PendingIntent hasil" --> E["Termux asli<br/>fish · git · proyek"]
+    C --> F["github.com"]
+    E -- "push" --> F
+```
+
+Perintah interaktif (editor, prompt kata sandi, OpenCode) tetap lewat aplikasi
+Termux asli melalui tombol **Buka Termux** — panel ini untuk perintah rutin
+yang hasilnya cukup dibaca.
+
+## Setup Termux
+
+Sekali saja, agar Devxtools boleh menjalankan perintah di Termux:
+
+<details>
+<summary><b>Langkah setup</b></summary>
+
+1. Di Termux (fish), jalankan:
 
    ```fish
    mkdir -p ~/.termux; grep -qx 'allow-external-apps=true' ~/.termux/termux.properties 2>/dev/null; or echo 'allow-external-apps=true' >> ~/.termux/termux.properties; cat ~/.termux/termux.properties
    ```
 
-2. Tutup Termux sepenuhnya lalu buka lagi.
-3. Berikan izin "Run commands in Termux environment" ke Devxtools lewat tombol Minta Izin di aplikasi, atau Pengaturan > Aplikasi > Devxtools > Izin > Izin tambahan.
-4. Tekan tombol Status di tab Termux untuk tes.
+2. Tutup Termux sepenuhnya, lalu buka lagi.
+3. Berikan izin **Run commands in Termux environment** ke Devxtools lewat
+   tombol **Minta Izin** di aplikasi, atau Pengaturan > Aplikasi > Devxtools >
+   Izin > Izin tambahan.
+4. Tekan tombol **Status** di tab Termux untuk tes. Output bersih seperti
+   `## main...origin/main` berarti koneksi berhasil.
 
-Izin `RUN_COMMAND` hanya berikan ke Devxtools, jangan ke aplikasi lain.
+> Izin `RUN_COMMAND` hanya berikan ke Devxtools, jangan ke aplikasi lain.
 
-## Batasan
-
-- Perintah interaktif (editor, prompt kata sandi, OpenCode) tetap lewat aplikasi Termux asli.
-- Output tampil setelah perintah selesai, bukan mengalir seperti terminal.
-- Aplikasi pribadi, bukan untuk Play Store.
+</details>
 
 ## Build
 
-Push ke `main` memicu GitHub Actions membangun APK debug dan mengunggahnya sebagai artefak `Devxtools-v0.1.1-apk`. Keystore debug disimpan di cache Actions agar tanda tangan stabil dan update bisa menimpa instalasi lama tanpa menghapus sesi login.
+Push ke `main` memicu GitHub Actions membangun APK dan mengunggahnya sebagai
+artefak `Devxtools-v0.1.1-apk`. Keystore debug disimpan di cache Actions agar
+tanda tangan stabil dan update bisa menimpa instalasi lama tanpa menghapus
+sesi login. Bila build gagal, log error otomatis ditulis ke Issue repo.
 
-Stack: Kotlin native, AGP 8.5.2, Kotlin 1.9.24, Gradle 8.7, JDK 17, compile/targetSdk 35, minSdk 24.
+| Komponen | Versi |
+| :--- | :--- |
+| Bahasa | Kotlin native, tanpa AndroidX |
+| AGP / Kotlin / Gradle | 8.5.2 / 1.9.24 / 8.7 |
+| JDK | 17 |
+| compileSdk / targetSdk / minSdk | 35 / 35 / 24 |
 
-## Catatan v0.1.1
+## Struktur Proyek
 
-Perintah Termux dijalankan dengan `fish --no-config` agar banner dari config.fish tidak ikut tercetak, kode ANSI disaring dari output, dan perintah git dipaksa tanpa warna. Output panel bersih berisi hasil perintah saja.
+```text
+devxtools/
+├── app/src/main/
+│   ├── AndroidManifest.xml          izin RUN_COMMAND + queries Termux
+│   └── java/com/vyoker/devxtools/
+│       ├── MainActivity.kt          UI 3 tab, WebView, panel Termux
+│       └── TermuxResultService.kt   penerima hasil perintah Termux
+└── .github/workflows/build-apk.yml  build APK + cache keystore + log Issue
+```
+
+## Roadmap
+
+- [ ] GitHub native via API: status Actions, unduh & hapus artefak satu ketuk
+- [ ] Notifikasi saat build selesai
+- [ ] Shortcut unzip ZIP dari Downloads langsung push
+- [ ] Template perintah per proyek
+
+## Keamanan & Privasi
+
+- Aplikasi pribadi, bukan untuk Play Store
+- Tidak menyimpan kata sandi, tidak menyuntik script ke halaman mana pun
+- Token GitHub tidak disimpan; tab GitHub murni sesi cookie WebView
+- Perintah Termux hanya berjalan atas ketukan pengguna, dengan izin
+  `RUN_COMMAND` dan `allow-external-apps` sebagai gerbang ganda
+
+---
+
+<div align="center">
+
+**Devxtools** · VyokerDEV · dibangun dari HP, untuk kerja dari HP
+
+</div>
