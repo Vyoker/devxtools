@@ -2,7 +2,7 @@
 
 Meja kerja dev VyokerDEV dalam satu aplikasi Android: Muse, Termux, dan GitHub.
 
-## Isi v0.1
+## Isi v0.1.1
 
 - **Tab Muse** — WebView ke muse.ai, sesi login tersimpan, upload/download, anti-redirect ke aplikasi resmi.
 - **Tab Termux** — panel kendali native: daftar proyek, tombol git Status/Pull/Push (push dua langkah dengan daftar file dan pesan commit), perintah bebas fish dengan riwayat, output bisa disalin. Perintah dijalankan ke aplikasi Termux asli lewat intent `RUN_COMMAND` resmi.
@@ -30,6 +30,10 @@ Izin `RUN_COMMAND` hanya berikan ke Devxtools, jangan ke aplikasi lain.
 
 ## Build
 
-Push ke `main` memicu GitHub Actions membangun APK debug dan mengunggahnya sebagai artefak `Devxtools-v0.1-apk`. Keystore debug disimpan di cache Actions agar tanda tangan stabil dan update bisa menimpa instalasi lama tanpa menghapus sesi login.
+Push ke `main` memicu GitHub Actions membangun APK debug dan mengunggahnya sebagai artefak `Devxtools-v0.1.1-apk`. Keystore debug disimpan di cache Actions agar tanda tangan stabil dan update bisa menimpa instalasi lama tanpa menghapus sesi login.
 
 Stack: Kotlin native, AGP 8.5.2, Kotlin 1.9.24, Gradle 8.7, JDK 17, compile/targetSdk 35, minSdk 24.
+
+## Catatan v0.1.1
+
+Perintah Termux dijalankan dengan `fish --no-config` agar banner dari config.fish tidak ikut tercetak, kode ANSI disaring dari output, dan perintah git dipaksa tanpa warna. Output panel bersih berisi hasil perintah saja.

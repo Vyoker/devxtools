@@ -56,7 +56,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Devxtools v0.1 - meja kerja dev VyokerDEV dalam satu aplikasi.
+ * Devxtools v0.1.1 - meja kerja dev VyokerDEV dalam satu aplikasi.
  * Tab Muse dan GitHub adalah WebView yang tetap hidup (sesi tersimpan),
  * tab Termux adalah panel kendali native yang menjalankan perintah ke
  * aplikasi Termux asli lewat intent RUN_COMMAND dan menampilkan hasilnya.
@@ -842,10 +842,10 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
         }
         gitButtons.addView(termuxActionButton("Status", false) {
-            runInProject("git status --short --branch", "git status")
+            runInProject("git -c color.ui=never status --short --branch", "git status")
         })
         gitButtons.addView(termuxActionButton("Pull", false) {
-            runInProject("git pull", "git pull")
+            runInProject("git -c color.ui=never pull", "git pull")
         })
         gitButtons.addView(termuxActionButton("Push", true) { startPushFlow() })
         content.addView(gitButtons)
@@ -1213,7 +1213,7 @@ class MainActivity : Activity() {
             setClassName(TERMUX_PACKAGE, "com.termux.app.RunCommandService")
             action = "com.termux.RUN_COMMAND"
             putExtra("com.termux.RUN_COMMAND_PATH", TERMUX_FISH)
-            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", command))
+            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("--no-config", "-c", command))
             putExtra("com.termux.RUN_COMMAND_WORKDIR", workdir)
             putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
             putExtra("com.termux.RUN_COMMAND_COMMAND_LABEL", "Devxtools: $label")
@@ -1264,13 +1264,13 @@ class MainActivity : Activity() {
         val body = buildString {
             append("$ ").append(label).append("\n\n")
             if (result.stdout.isNotBlank()) {
-                append(result.stdout.trimEnd()).append("\n")
+                append(stripAnsi(result.stdout).trimEnd()).append("\n")
             }
             if (result.stderr.isNotBlank()) {
-                append(result.stderr.trimEnd()).append("\n")
+                append(stripAnsi(result.stderr).trimEnd()).append("\n")
             }
             if (result.err != -1 && result.errmsg.isNotBlank()) {
-                append("\n[Termux] ").append(result.errmsg.trim()).append("\n")
+                append("\n[Termux] ").append(stripAnsi(result.errmsg).trim()).append("\n")
             }
             append("\n[exit ").append(result.exitCode).append("]")
             if (result.exitCode == 0 && result.err == -1) {
@@ -1290,8 +1290,16 @@ class MainActivity : Activity() {
         refreshTermuxStatus()
 
         if (purpose == Purpose.PUSH_STATUS && result.exitCode == 0 && result.err == -1) {
-            showPushConfirm(result.stdout)
+            showPushConfirm(stripAnsi(result.stdout))
         }
+    }
+
+    private fun stripAnsi(text: String): String {
+        return text
+            .replace(Regex("\u001B\\[[0-9;?]*[ -/]*[@-~]"), "")
+            .replace(Regex("\u001B\\][^\u0007\u001B]*(\u0007|\u001B\\\\)"), "")
+            .replace(Regex("\u001B[@-Z\\-_]"), "")
+            .replace("\r", "")
     }
 
     private fun setRunning(running: Boolean) {
@@ -1314,7 +1322,7 @@ class MainActivity : Activity() {
 
     private fun startPushFlow() {
         runInProject(
-            "git status --short --branch",
+            "git -c color.ui=never status --short --branch",
             "git status (sebelum push)",
             Purpose.PUSH_STATUS
         )
@@ -1361,7 +1369,7 @@ class MainActivity : Activity() {
                 } else {
                     val escaped = message.replace("\\", "\\\\").replace("'", "\\'")
                     runInProject(
-                        "git add -A; and git commit -m '$escaped'; and git push origin main",
+                        "git -c color.ui=never add -A; and git -c color.ui=never commit -m '$escaped'; and git -c color.ui=never push origin main",
                         "git add + commit + push"
                     )
                 }
@@ -1632,7 +1640,7 @@ class MainActivity : Activity() {
 
     private fun showAbout() {
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Devxtools v0.1")
+            .setTitle("Devxtools v0.1.1")
             .setMessage(
                 "Meja kerja dev VyokerDEV: Muse, Termux, dan GitHub " +
                     "dalam satu aplikasi.\n\n" +
