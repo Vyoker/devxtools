@@ -56,7 +56,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Devxtools v0.1.2 - meja kerja dev VyokerDEV dalam satu aplikasi.
+ * Devxtools v0.1.3 - meja kerja dev VyokerDEV dalam satu aplikasi.
  * Tab Muse dan GitHub adalah WebView yang tetap hidup (sesi tersimpan),
  * tab Termux adalah panel kendali native yang menjalankan perintah ke
  * aplikasi Termux asli lewat intent RUN_COMMAND dan menampilkan hasilnya.
@@ -157,7 +157,7 @@ class MainActivity : Activity() {
 
     private fun webService(index: Int): WebService? = when (index) {
         TAB_MUSE -> WebService("Muse", "https://muse.ai")
-        TAB_GITHUB -> WebService("GitHub", "https://github.com/Vyoker")
+        TAB_GITHUB -> WebService("GitHub", "https://github.com/")
         else -> null
     }
 
@@ -1772,7 +1772,7 @@ class MainActivity : Activity() {
 
     private fun showAbout() {
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Devxtools v0.1.2")
+            .setTitle("Devxtools v0.1.3")
             .setMessage(
                 "Meja kerja dev VyokerDEV: Muse, Termux, dan GitHub " +
                     "dalam satu aplikasi.\n\n" +

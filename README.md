@@ -11,7 +11,7 @@ proyek di Termux, dan pantau GitHub tanpa pindah-pindah aplikasi lagi.
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-native-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-minSdk%2024-3FB950?style=for-the-badge&logo=android&logoColor=white)
-![Versi](https://img.shields.io/badge/versi-0.1.2-22D3EE?style=for-the-badge)
+![Versi](https://img.shields.io/badge/versi-0.1.3-22D3EE?style=for-the-badge)
 ![Lisensi](https://img.shields.io/badge/lisensi-MIT-D4A94E?style=for-the-badge)
 [![Unduh](https://img.shields.io/github/v/release/Vyoker/devxtools?style=for-the-badge&label=unduh%20APK&color=3FB950)](https://github.com/Vyoker/devxtools/releases/latest)
 
@@ -29,7 +29,7 @@ ringan, dengan tiga tab yang selalu hidup dan sesi login yang tersimpan.
 ## Unduh & Coba
 
 APK siap instal ada di halaman **[Releases](https://github.com/Vyoker/devxtools/releases/latest)** —
-unduh `Devxtools-v0.1.2.apk`, instal di Android 7.0+ (minSdk 24), lalu ikuti
+unduh `Devxtools-v0.1.3.apk`, instal di Android 7.0+ (minSdk 24), lalu ikuti
 [Setup Termux](#setup-termux) di bawah. Ini build awal di luar Play Store,
 jadi Android mungkin menampilkan peringatan instal dari sumber tidak dikenal.
 
@@ -42,7 +42,7 @@ ini ya — itu bahan bakar semangat buat lanjut mengembangkan.
 | :--- | :--- |
 | **Muse** | WebView ke [muse.ai](https://muse.ai), sesi tersimpan, upload file/gambar, download ke folder Downloads, anti-redirect ke aplikasi resmi, menu Diagnosa |
 | **Termux** | Panel kendali native: daftar proyek, tombol git **Status / Pull / Push**, perintah bebas bash/fish/zsh dengan riwayat, output bersih bisa disalin, panduan setup di dalam aplikasi |
-| **GitHub** | WebView ke profil GitHub, download artefak APK langsung ke Downloads, anti-redirect ke Chrome/aplikasi GitHub |
+| **GitHub** | WebView ke GitHub akunmu sendiri, download artefak APK langsung ke Downloads, anti-redirect ke Chrome/aplikasi GitHub |
 
 ### Panel Termux
 
@@ -113,7 +113,7 @@ Sekali saja, agar Devxtools boleh menjalankan perintah di Termux:
 ## Build
 
 Push ke `main` memicu GitHub Actions membangun APK dan mengunggahnya sebagai
-artefak `Devxtools-v0.1.2-apk`. Keystore debug disimpan di cache Actions agar
+artefak `Devxtools-v0.1.3-apk`. Keystore debug disimpan di cache Actions agar
 tanda tangan stabil dan update bisa menimpa instalasi lama tanpa menghapus
 sesi login. Bila build gagal, log error otomatis ditulis ke Issue repo.
 
