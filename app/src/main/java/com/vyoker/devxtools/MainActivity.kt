@@ -73,7 +73,7 @@ class MainActivity : Activity() {
         val folder: String
     )
 
-    private enum class Purpose { NORMAL, PUSH_STATUS }
+    private enum class Purpose { NORMAL, PUSH_STATUS, SHELL_DETECT }
 
     companion object {
         private const val PREFS = "devxtools"
@@ -82,6 +82,7 @@ class MainActivity : Activity() {
         private const val KEY_SELECTED_PROJECT = "selected_project"
         private const val KEY_HISTORY = "history_json"
         private const val KEY_SHELL = "shell_name"
+        private const val KEY_SHELL_MANUAL = "shell_manual"
         private const val REQ_FILE = 1001
         private const val REQ_MEDIA = 1002
         private const val REQ_TERMUX_PERMISSION = 1003
@@ -96,6 +97,7 @@ class MainActivity : Activity() {
         private const val TERMUX_HOME = "/data/data/com.termux/files/home"
         private const val TERMUX_FISH = "/data/data/com.termux/files/usr/bin/fish"
         private const val TERMUX_BASH = "/data/data/com.termux/files/usr/bin/bash"
+        private const val TERMUX_ZSH = "/data/data/com.termux/files/usr/bin/zsh"
         private const val COMMAND_TIMEOUT_MS = 180_000L
 
         private val COL_BG = Color.parseColor("#050B14")
@@ -140,6 +142,8 @@ class MainActivity : Activity() {
     private var shellChipsRow: LinearLayout? = null
     private var commandTitleText: TextView? = null
     private var shellName = "bash"
+    private var shellManual = false
+    private var shellDetectTried = false
     private var commandInput: EditText? = null
     private var outputText: TextView? = null
     private var runningBar: ProgressBar? = null
@@ -401,6 +405,7 @@ class MainActivity : Activity() {
                 "TERMUX • PANEL KENDALI"
             }
             refreshTermuxStatus()
+            maybeAutoDetectShell()
         } else {
             val webView = getOrCreateWebView(index)
             webView.visibility = View.VISIBLE
@@ -1024,7 +1029,7 @@ class MainActivity : Activity() {
     private fun refreshShellChips() {
         val row = shellChipsRow ?: return
         row.removeAllViews()
-        listOf("bash", "fish").forEach { shell ->
+        listOf("bash", "fish", "zsh").forEach { shell ->
             val selected = shell == shellName
             row.addView(TextView(this).apply {
                 text = shell
@@ -1045,8 +1050,10 @@ class MainActivity : Activity() {
                 ).apply { rightMargin = dp(8) }
                 setOnClickListener {
                     shellName = shell
+                    shellManual = true
                     getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                        .edit().putString(KEY_SHELL, shell).apply()
+                        .edit().putString(KEY_SHELL, shell)
+                        .putBoolean(KEY_SHELL_MANUAL, true).apply()
                     refreshShellChips()
                     commandTitleText?.text = "PERINTAH BEBAS (${shell.uppercase()})"
                     refreshTermuxStatus()
@@ -1228,12 +1235,30 @@ class MainActivity : Activity() {
         runTermuxCommand(command, projectWorkdir(project), label, purpose)
     }
 
+    private fun maybeAutoDetectShell() {
+        // Deteksi shell login Termux lewat symlink ~/.termux/shell (diatur chsh).
+        // Hanya sekali per sesi, dan tidak menimpa pilihan manual pengguna.
+        if (shellManual || shellDetectTried || commandRunning) return
+        if (checkSelfPermission(TERMUX_PERMISSION) != PackageManager.PERMISSION_GRANTED) return
+        shellDetectTried = true
+        runTermuxCommand(
+            "s=\$(readlink ~/.termux/shell 2>/dev/null); " +
+                "[ -z \"\$s\" ] && s=\"\$SHELL\"; basename \"\$s\"",
+            TERMUX_HOME,
+            "deteksi shell",
+            Purpose.SHELL_DETECT,
+            forceShell = "bash"
+        )
+    }
+
     private fun runTermuxCommand(
         command: String,
         workdir: String,
         label: String,
-        purpose: Purpose
+        purpose: Purpose,
+        forceShell: String? = null
     ) {
+        val effectiveShell = forceShell ?: shellName
         if (commandRunning) {
             toast("Perintah sebelumnya masih berjalan")
             return
@@ -1277,11 +1302,21 @@ class MainActivity : Activity() {
         val intent = Intent().apply {
             setClassName(TERMUX_PACKAGE, "com.termux.app.RunCommandService")
             action = "com.termux.RUN_COMMAND"
-            putExtra("com.termux.RUN_COMMAND_PATH", if (shellName == "fish") TERMUX_FISH else TERMUX_BASH)
+            putExtra(
+                "com.termux.RUN_COMMAND_PATH",
+                when (effectiveShell) {
+                    "fish" -> TERMUX_FISH
+                    "zsh" -> TERMUX_ZSH
+                    else -> TERMUX_BASH
+                }
+            )
             putExtra(
                 "com.termux.RUN_COMMAND_ARGUMENTS",
-                if (shellName == "fish") arrayOf("--no-config", "-c", command)
-                else arrayOf("--noprofile", "--norc", "-c", command)
+                when (effectiveShell) {
+                    "fish" -> arrayOf("--no-config", "-c", command)
+                    "zsh" -> arrayOf("-f", "-c", command)
+                    else -> arrayOf("--noprofile", "--norc", "-c", command)
+                }
             )
             putExtra("com.termux.RUN_COMMAND_WORKDIR", workdir)
             putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
@@ -1329,6 +1364,28 @@ class MainActivity : Activity() {
         val purpose = pendingPurpose
         pendingPurpose = Purpose.NORMAL
         val label = pendingLabel
+
+        if (purpose == Purpose.SHELL_DETECT) {
+            val detected = stripAnsi(result.stdout).trim().lowercase()
+                .lines().firstOrNull()?.trim()
+                ?.takeIf { it in listOf("bash", "fish", "zsh") } ?: "bash"
+            if (!shellManual) {
+                shellName = detected
+                getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit().putString(KEY_SHELL, detected).apply()
+                refreshShellChips()
+                commandTitleText?.text = "PERINTAH BEBAS (${detected.uppercase()})"
+            }
+            setOutput(
+                "Shell Termux terdeteksi otomatis: $detected.\n" +
+                    "Bisa diganti kapan saja lewat chip SHELL TERMUX."
+            )
+            if (currentIndex == TAB_TERMUX) {
+                statusText.text = "TERMUX • PANEL KENDALI"
+            }
+            refreshTermuxStatus()
+            return
+        }
 
         val body = buildString {
             append("$ ").append(label).append("\n\n")
@@ -1458,7 +1515,8 @@ class MainActivity : Activity() {
         // Pengguna lama (v0.1.1) memakai fish; instal baru mulai dari bash,
         // shell bawaan Termux. Pilihan bisa diganti lewat chip SHELL TERMUX.
         shellName = prefs.getString(KEY_SHELL, if (json != null) "fish" else "bash")
-            ?.takeIf { it == "fish" || it == "bash" } ?: "bash"
+            ?.takeIf { it in listOf("bash", "fish", "zsh") } ?: "bash"
+        shellManual = prefs.getBoolean(KEY_SHELL_MANUAL, false)
         projects.clear()
         if (json != null) {
             try {

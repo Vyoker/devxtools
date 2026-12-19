@@ -41,7 +41,7 @@ ini ya — itu bahan bakar semangat buat lanjut mengembangkan.
 | Tab | Isi |
 | :--- | :--- |
 | **Muse** | WebView ke [muse.ai](https://muse.ai), sesi tersimpan, upload file/gambar, download ke folder Downloads, anti-redirect ke aplikasi resmi, menu Diagnosa |
-| **Termux** | Panel kendali native: daftar proyek, tombol git **Status / Pull / Push**, perintah bebas bash/fish dengan riwayat, output bersih bisa disalin, panduan setup di dalam aplikasi |
+| **Termux** | Panel kendali native: daftar proyek, tombol git **Status / Pull / Push**, perintah bebas bash/fish/zsh dengan riwayat, output bersih bisa disalin, panduan setup di dalam aplikasi |
 | **GitHub** | WebView ke profil GitHub, download artefak APK langsung ke Downloads, anti-redirect ke Chrome/aplikasi GitHub |
 
 ### Panel Termux
@@ -53,7 +53,7 @@ asli lewat intent `RUN_COMMAND` resmi dan menampilkan hasilnya di Devxtools:
 - **Push dua langkah yang aman** — daftar file yang berubah ditampilkan dulu,
   kamu isi pesan commit dan konfirmasi, baru `add + commit + push` berjalan.
   Tidak ada file nyasar ikut ter-commit tanpa terlihat
-- **Pilihan shell bash / fish** — chip SHELL TERMUX, tersimpan; instal baru mulai dari bash (bawaan Termux)
+- **Shell terdeteksi otomatis** — Devxtools membaca shell login Termux-mu (`~/.termux/shell`, diatur `chsh`): bash, fish, atau zsh. Bisa diganti manual lewat chip SHELL TERMUX dan pilihan manual tidak ditimpa deteksi
 - **Perintah bebas** sesuai shell terpilih, dengan riwayat 20 perintah terakhir
 - **Output bersih** — dijalankan tanpa config shell (`bash --noprofile --norc` / `fish --no-config`) agar banner shell
   tidak ikut tercetak, kode ANSI disaring, git dipaksa tanpa warna
@@ -69,7 +69,7 @@ flowchart LR
         C["Tab GitHub<br/>WebView"]
     end
     A --> D["muse.ai"]
-    B -- "intent RUN_COMMAND<br/>+ PendingIntent hasil" --> E["Termux asli<br/>bash/fish · git · proyek"]
+    B -- "intent RUN_COMMAND<br/>+ PendingIntent hasil" --> E["Termux asli<br/>bash/fish/zsh · git · proyek"]
     C --> F["github.com"]
     E -- "push" --> F
 ```
