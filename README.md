@@ -11,7 +11,7 @@ proyek di Termux, dan pantau GitHub tanpa pindah-pindah aplikasi lagi.
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-native-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-minSdk%2024-3FB950?style=for-the-badge&logo=android&logoColor=white)
-![Versi](https://img.shields.io/badge/versi-0.1.1-22D3EE?style=for-the-badge)
+![Versi](https://img.shields.io/badge/versi-0.1.2-22D3EE?style=for-the-badge)
 ![Lisensi](https://img.shields.io/badge/lisensi-MIT-D4A94E?style=for-the-badge)
 [![Unduh](https://img.shields.io/github/v/release/Vyoker/devxtools?style=for-the-badge&label=unduh%20APK&color=3FB950)](https://github.com/Vyoker/devxtools/releases/latest)
 
@@ -29,7 +29,7 @@ ringan, dengan tiga tab yang selalu hidup dan sesi login yang tersimpan.
 ## Unduh & Coba
 
 APK siap instal ada di halaman **[Releases](https://github.com/Vyoker/devxtools/releases/latest)** —
-unduh `Devxtools-v0.1.1.apk`, instal di Android 7.0+ (minSdk 24), lalu ikuti
+unduh `Devxtools-v0.1.2.apk`, instal di Android 7.0+ (minSdk 24), lalu ikuti
 [Setup Termux](#setup-termux) di bawah. Ini build awal di luar Play Store,
 jadi Android mungkin menampilkan peringatan instal dari sumber tidak dikenal.
 
@@ -41,7 +41,7 @@ ini ya — itu bahan bakar semangat buat lanjut mengembangkan.
 | Tab | Isi |
 | :--- | :--- |
 | **Muse** | WebView ke [muse.ai](https://muse.ai), sesi tersimpan, upload file/gambar, download ke folder Downloads, anti-redirect ke aplikasi resmi, menu Diagnosa |
-| **Termux** | Panel kendali native: daftar proyek, tombol git **Status / Pull / Push**, perintah bebas fish dengan riwayat, output bersih bisa disalin, panduan setup di dalam aplikasi |
+| **Termux** | Panel kendali native: daftar proyek, tombol git **Status / Pull / Push**, perintah bebas bash/fish dengan riwayat, output bersih bisa disalin, panduan setup di dalam aplikasi |
 | **GitHub** | WebView ke profil GitHub, download artefak APK langsung ke Downloads, anti-redirect ke Chrome/aplikasi GitHub |
 
 ### Panel Termux
@@ -53,8 +53,9 @@ asli lewat intent `RUN_COMMAND` resmi dan menampilkan hasilnya di Devxtools:
 - **Push dua langkah yang aman** — daftar file yang berubah ditampilkan dulu,
   kamu isi pesan commit dan konfirmasi, baru `add + commit + push` berjalan.
   Tidak ada file nyasar ikut ter-commit tanpa terlihat
-- **Perintah bebas fish** dengan riwayat 20 perintah terakhir
-- **Output bersih** — dijalankan dengan `fish --no-config` agar banner shell
+- **Pilihan shell bash / fish** — chip SHELL TERMUX, tersimpan; instal baru mulai dari bash (bawaan Termux)
+- **Perintah bebas** sesuai shell terpilih, dengan riwayat 20 perintah terakhir
+- **Output bersih** — dijalankan tanpa config shell (`bash --noprofile --norc` / `fish --no-config`) agar banner shell
   tidak ikut tercetak, kode ANSI disaring, git dipaksa tanpa warna
 - **Daftar proyek** bisa ditambah/dihapus, tersimpan di aplikasi
 
@@ -68,7 +69,7 @@ flowchart LR
         C["Tab GitHub<br/>WebView"]
     end
     A --> D["muse.ai"]
-    B -- "intent RUN_COMMAND<br/>+ PendingIntent hasil" --> E["Termux asli<br/>fish · git · proyek"]
+    B -- "intent RUN_COMMAND<br/>+ PendingIntent hasil" --> E["Termux asli<br/>bash/fish · git · proyek"]
     C --> F["github.com"]
     E -- "push" --> F
 ```
@@ -84,11 +85,19 @@ Sekali saja, agar Devxtools boleh menjalankan perintah di Termux:
 <details>
 <summary><b>Langkah setup</b></summary>
 
-1. Di Termux (fish), jalankan:
+1. Di Termux, jalankan sesuai shell-mu. Bash (bawaan Termux):
+
+   ```bash
+   mkdir -p ~/.termux; grep -qx 'allow-external-apps=true' ~/.termux/termux.properties 2>/dev/null || echo 'allow-external-apps=true' >> ~/.termux/termux.properties; cat ~/.termux/termux.properties
+   ```
+
+   Fish:
 
    ```fish
    mkdir -p ~/.termux; grep -qx 'allow-external-apps=true' ~/.termux/termux.properties 2>/dev/null; or echo 'allow-external-apps=true' >> ~/.termux/termux.properties; cat ~/.termux/termux.properties
    ```
+
+   Lalu di Devxtools pilih shell yang sama lewat chip **SHELL TERMUX**.
 
 2. Tutup Termux sepenuhnya, lalu buka lagi.
 3. Berikan izin **Run commands in Termux environment** ke Devxtools lewat
@@ -104,7 +113,7 @@ Sekali saja, agar Devxtools boleh menjalankan perintah di Termux:
 ## Build
 
 Push ke `main` memicu GitHub Actions membangun APK dan mengunggahnya sebagai
-artefak `Devxtools-v0.1.1-apk`. Keystore debug disimpan di cache Actions agar
+artefak `Devxtools-v0.1.2-apk`. Keystore debug disimpan di cache Actions agar
 tanda tangan stabil dan update bisa menimpa instalasi lama tanpa menghapus
 sesi login. Bila build gagal, log error otomatis ditulis ke Issue repo.
 

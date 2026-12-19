@@ -56,7 +56,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Devxtools v0.1.1 - meja kerja dev VyokerDEV dalam satu aplikasi.
+ * Devxtools v0.1.2 - meja kerja dev VyokerDEV dalam satu aplikasi.
  * Tab Muse dan GitHub adalah WebView yang tetap hidup (sesi tersimpan),
  * tab Termux adalah panel kendali native yang menjalankan perintah ke
  * aplikasi Termux asli lewat intent RUN_COMMAND dan menampilkan hasilnya.
@@ -81,6 +81,7 @@ class MainActivity : Activity() {
         private const val KEY_PROJECTS = "projects_json"
         private const val KEY_SELECTED_PROJECT = "selected_project"
         private const val KEY_HISTORY = "history_json"
+        private const val KEY_SHELL = "shell_name"
         private const val REQ_FILE = 1001
         private const val REQ_MEDIA = 1002
         private const val REQ_TERMUX_PERMISSION = 1003
@@ -94,6 +95,7 @@ class MainActivity : Activity() {
         private const val TERMUX_PERMISSION = "com.termux.permission.RUN_COMMAND"
         private const val TERMUX_HOME = "/data/data/com.termux/files/home"
         private const val TERMUX_FISH = "/data/data/com.termux/files/usr/bin/fish"
+        private const val TERMUX_BASH = "/data/data/com.termux/files/usr/bin/bash"
         private const val COMMAND_TIMEOUT_MS = 180_000L
 
         private val COL_BG = Color.parseColor("#050B14")
@@ -135,6 +137,9 @@ class MainActivity : Activity() {
     private var selectedProject = 0
     private var termuxStatusText: TextView? = null
     private var projectChipsRow: LinearLayout? = null
+    private var shellChipsRow: LinearLayout? = null
+    private var commandTitleText: TextView? = null
+    private var shellName = "bash"
     private var commandInput: EditText? = null
     private var outputText: TextView? = null
     private var runningBar: ProgressBar? = null
@@ -834,6 +839,16 @@ class MainActivity : Activity() {
         projectButtons.addView(smallButton("Hapus Proyek Ini", false) { confirmDeleteProject() })
         content.addView(projectButtons)
 
+        // Pilihan shell Termux (tidak semua orang memakai fish)
+        content.addView(sectionTitle("SHELL TERMUX").apply {
+            setPadding(dp(2), dp(16), 0, dp(8))
+        })
+        shellChipsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        content.addView(shellChipsRow)
+        refreshShellChips()
+
         // Tombol git
         content.addView(sectionTitle("GIT").apply {
             setPadding(dp(2), dp(16), 0, dp(8))
@@ -851,9 +866,10 @@ class MainActivity : Activity() {
         content.addView(gitButtons)
 
         // Perintah bebas
-        content.addView(sectionTitle("PERINTAH BEBAS (FISH)").apply {
+        commandTitleText = sectionTitle("PERINTAH BEBAS (${shellName.uppercase()})").apply {
             setPadding(dp(2), dp(16), 0, dp(8))
-        })
+        }
+        content.addView(commandTitleText)
         commandInput = EditText(this).apply {
             hint = "mis. git log --oneline -5"
             setHintTextColor(COL_MUTED)
@@ -1005,9 +1021,52 @@ class MainActivity : Activity() {
         return button
     }
 
+    private fun refreshShellChips() {
+        val row = shellChipsRow ?: return
+        row.removeAllViews()
+        listOf("bash", "fish").forEach { shell ->
+            val selected = shell == shellName
+            row.addView(TextView(this).apply {
+                text = shell
+                textSize = 13f
+                setTextColor(if (selected) COL_BG else COL_TEXT)
+                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                gravity = Gravity.CENTER
+                setPadding(dp(18), dp(9), dp(18), dp(9))
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(20).toFloat()
+                    setColor(if (selected) COL_GREEN else COL_PANEL)
+                    setStroke(dp(1), if (selected) COL_GREEN else COL_PANEL_LIGHT)
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { rightMargin = dp(8) }
+                setOnClickListener {
+                    shellName = shell
+                    getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                        .edit().putString(KEY_SHELL, shell).apply()
+                    refreshShellChips()
+                    commandTitleText?.text = "PERINTAH BEBAS (${shell.uppercase()})"
+                    refreshTermuxStatus()
+                }
+            })
+        }
+    }
+
     private fun refreshProjectChips() {
         val row = projectChipsRow ?: return
         row.removeAllViews()
+        if (projects.isEmpty()) {
+            row.addView(TextView(this).apply {
+                text = "Belum ada proyek. Ketuk Tambah Proyek, isi folder proyekmu di home Termux."
+                textSize = 13f
+                setTextColor(COL_MUTED)
+                setPadding(dp(2), dp(4), dp(2), dp(4))
+            })
+            return
+        }
         projects.forEachIndexed { index, project ->
             val selected = index == selectedProject
             row.addView(TextView(this).apply {
@@ -1061,6 +1120,7 @@ class MainActivity : Activity() {
                     "Izin RUN_COMMAND: BELUM diberikan"
                 }
             )
+            append("\nShell: $shellName")
             currentProject()?.let {
                 append("\nProyek aktif: ${it.name} (~/").append(it.folder).append(")")
             }
@@ -1117,14 +1177,19 @@ class MainActivity : Activity() {
     }
 
     private fun showSetupGuide() {
-        val setupCommand =
+        val setupCommand = if (shellName == "fish") {
             "mkdir -p ~/.termux; grep -qx 'allow-external-apps=true' " +
                 "~/.termux/termux.properties 2>/dev/null; or echo 'allow-external-apps=true' " +
                 ">> ~/.termux/termux.properties; cat ~/.termux/termux.properties"
+        } else {
+            "mkdir -p ~/.termux; grep -qx 'allow-external-apps=true' " +
+                "~/.termux/termux.properties 2>/dev/null || echo 'allow-external-apps=true' " +
+                ">> ~/.termux/termux.properties; cat ~/.termux/termux.properties"
+        }
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle("Setup Termux (sekali saja)")
             .setMessage(
-                "1. Di Termux (fish), jalankan perintah ini:\n\n$setupCommand\n\n" +
+                "1. Di Termux ($shellName), jalankan perintah ini:\n\n$setupCommand\n\n" +
                     "2. Tutup Termux sepenuhnya lalu buka lagi.\n\n" +
                     "3. Di Devxtools tekan Minta Izin, atau lewat Pengaturan > " +
                     "Aplikasi > Devxtools > Izin > Izin tambahan > " +
@@ -1212,8 +1277,12 @@ class MainActivity : Activity() {
         val intent = Intent().apply {
             setClassName(TERMUX_PACKAGE, "com.termux.app.RunCommandService")
             action = "com.termux.RUN_COMMAND"
-            putExtra("com.termux.RUN_COMMAND_PATH", TERMUX_FISH)
-            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("--no-config", "-c", command))
+            putExtra("com.termux.RUN_COMMAND_PATH", if (shellName == "fish") TERMUX_FISH else TERMUX_BASH)
+            putExtra(
+                "com.termux.RUN_COMMAND_ARGUMENTS",
+                if (shellName == "fish") arrayOf("--no-config", "-c", command)
+                else arrayOf("--noprofile", "--norc", "-c", command)
+            )
             putExtra("com.termux.RUN_COMMAND_WORKDIR", workdir)
             putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
             putExtra("com.termux.RUN_COMMAND_COMMAND_LABEL", "Devxtools: $label")
@@ -1368,8 +1437,11 @@ class MainActivity : Activity() {
                     toast("Pesan commit kosong, push dibatalkan")
                 } else {
                     val escaped = message.replace("\\", "\\\\").replace("'", "\\'")
+                    val chain = if (shellName == "fish") "; and " else " && "
                     runInProject(
-                        "git -c color.ui=never add -A; and git -c color.ui=never commit -m '$escaped'; and git -c color.ui=never push origin main",
+                        "git -c color.ui=never add -A" + chain +
+                            "git -c color.ui=never commit -m '$escaped'" + chain +
+                            "git -c color.ui=never push origin main",
                         "git add + commit + push"
                     )
                 }
@@ -1383,6 +1455,10 @@ class MainActivity : Activity() {
     private fun loadProjects() {
         val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val json = prefs.getString(KEY_PROJECTS, null)
+        // Pengguna lama (v0.1.1) memakai fish; instal baru mulai dari bash,
+        // shell bawaan Termux. Pilihan bisa diganti lewat chip SHELL TERMUX.
+        shellName = prefs.getString(KEY_SHELL, if (json != null) "fish" else "bash")
+            ?.takeIf { it == "fish" || it == "bash" } ?: "bash"
         projects.clear()
         if (json != null) {
             try {
@@ -1395,14 +1471,15 @@ class MainActivity : Activity() {
                 projects.clear()
             }
         }
-        if (projects.isEmpty()) {
-            projects.add(Project("zona-penyintas", "zona-penyintas"))
-            projects.add(Project("routercloud", "routercloud"))
-            projects.add(Project("vyarc", "vyarc"))
+        // Bersihkan daftar bawaan v0.1.1 yang berisi proyek pribadi pembuatnya,
+        // supaya pengguna baru mulai dari daftar kosong dan menambah proyeknya sendiri.
+        val legacyDefaults = listOf("zona-penyintas", "routercloud", "vyarc")
+        if (projects.map { it.folder } == legacyDefaults) {
+            projects.clear()
             saveProjects()
         }
-        selectedProject = prefs.getInt(KEY_SELECTED_PROJECT, 0)
-            .coerceIn(0, projects.size - 1)
+        selectedProject = if (projects.isEmpty()) 0
+        else prefs.getInt(KEY_SELECTED_PROJECT, 0).coerceIn(0, projects.size - 1)
     }
 
     private fun saveProjects() {
@@ -1458,16 +1535,13 @@ class MainActivity : Activity() {
 
     private fun confirmDeleteProject() {
         val project = currentProject() ?: return
-        if (projects.size <= 1) {
-            toast("Minimal satu proyek harus ada")
-            return
-        }
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle("Hapus proyek ${project.name}?")
             .setMessage("Hanya dari daftar Devxtools. Folder aslinya di Termux tidak disentuh.")
             .setPositiveButton("Hapus") { _, _ ->
                 projects.removeAt(selectedProject)
-                selectedProject = selectedProject.coerceIn(0, projects.size - 1)
+                selectedProject = if (projects.isEmpty()) 0
+                else selectedProject.coerceIn(0, projects.size - 1)
                 saveProjects()
                 refreshProjectChips()
                 refreshTermuxStatus()
@@ -1640,7 +1714,7 @@ class MainActivity : Activity() {
 
     private fun showAbout() {
         AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle("Devxtools v0.1.1")
+            .setTitle("Devxtools v0.1.2")
             .setMessage(
                 "Meja kerja dev VyokerDEV: Muse, Termux, dan GitHub " +
                     "dalam satu aplikasi.\n\n" +
