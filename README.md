@@ -6,13 +6,14 @@
 
 ### Muse · Termux · GitHub — satu meja kerja, satu aplikasi.
 
-Meja kerja dev pribadi VyokerDEV untuk Android. Chat dengan Muse, kendalikan
+Meja kerja dev open-source VyokerDEV untuk Android. Chat dengan Muse, kendalikan
 proyek di Termux, dan pantau GitHub tanpa pindah-pindah aplikasi lagi.
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-native-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-minSdk%2024-3FB950?style=for-the-badge&logo=android&logoColor=white)
 ![Versi](https://img.shields.io/badge/versi-0.1.1-22D3EE?style=for-the-badge)
-![Sifat](https://img.shields.io/badge/sifat-pribadi-D4A94E?style=for-the-badge)
+![Lisensi](https://img.shields.io/badge/lisensi-MIT-D4A94E?style=for-the-badge)
+[![Unduh](https://img.shields.io/github/v/release/Vyoker/devxtools?style=for-the-badge&label=unduh%20APK&color=3FB950)](https://github.com/Vyoker/devxtools/releases/latest)
 
 </div>
 
@@ -24,6 +25,16 @@ Alur kerja dev dari HP biasanya berarti lompat-lompat: tanya Muse, pindah ke
 Termux untuk push, pindah ke browser untuk cek GitHub Actions, balik lagi.
 Devxtools menggabungkan ketiganya dalam satu aplikasi Kotlin native yang
 ringan, dengan tiga tab yang selalu hidup dan sesi login yang tersimpan.
+
+## Unduh & Coba
+
+APK siap instal ada di halaman **[Releases](https://github.com/Vyoker/devxtools/releases/latest)** —
+unduh `Devxtools-v0.1.1.apk`, instal di Android 7.0+ (minSdk 24), lalu ikuti
+[Setup Termux](#setup-termux) di bawah. Ini build awal di luar Play Store,
+jadi Android mungkin menampilkan peringatan instal dari sumber tidak dikenal.
+
+Kalau Devxtools membantu alur kerja dev dari HP-mu, kasih **Star** di repo
+ini ya — itu bahan bakar semangat buat lanjut mengembangkan.
 
 ## Fitur
 
@@ -116,6 +127,20 @@ devxtools/
 └── .github/workflows/build-apk.yml  build APK + cache keystore + log Issue
 ```
 
+## Ikut Mengembangkan
+
+Devxtools terbuka untuk siapa saja yang coding dari HP. Cara ikut serta:
+
+1. **Fork** repo ini, buat branch fitur/perbaikanmu.
+2. Uji perubahanmu — push ke fork-mu memicu GitHub Actions membangun APK,
+   atau build lokal dengan Gradle 8.7 + JDK 17 (`gradle assembleDebug`).
+3. Kirim **Pull Request** dengan penjelasan singkat apa yang diubah dan kenapa.
+4. Menemukan bug atau punya ide? Buka **Issue** — sertakan langkah reproduksi
+   dan screenshot bila ada.
+
+Panduan lengkapnya di [CONTRIBUTING.md](CONTRIBUTING.md). Ide yang paling
+ditunggu ada di [Roadmap](#roadmap) di bawah.
+
 ## Roadmap
 
 - [ ] GitHub native via API: status Actions, unduh & hapus artefak satu ketuk
@@ -125,7 +150,7 @@ devxtools/
 
 ## Keamanan & Privasi
 
-- Aplikasi pribadi, bukan untuk Play Store
+- Open-source berlisensi MIT, didistribusikan lewat GitHub Releases (bukan Play Store)
 - Tidak menyimpan kata sandi, tidak menyuntik script ke halaman mana pun
 - Token GitHub tidak disimpan; tab GitHub murni sesi cookie WebView
 - Perintah Termux hanya berjalan atas ketukan pengguna, dengan izin
@@ -135,6 +160,6 @@ devxtools/
 
 <div align="center">
 
-**Devxtools** · VyokerDEV · dibangun dari HP, untuk kerja dari HP
+**Devxtools** · VyokerDEV · lisensi [MIT](LICENSE) · dibangun dari HP, untuk kerja dari HP
 
 </div>
